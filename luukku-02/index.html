@@ -4,14 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Luukku 2 – Tallin avaimet</title>
-<meta name="description" content="Joulukalenterin luukku 2: avaa neljä lukkoa ja löydä tie talliin.">
+<meta name="description" content="Avaa neljä lukkoa ja löydä tie Betlehemin talliin. Kauanko sinulta menee?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tuomasmaukonen.github.io/joulukalenteri/luukku-02/">
 <meta property="og:title" content="Luukku 2 – Tallin avaimet 🔑">
 <meta property="og:description" content="Avaa neljä lukkoa ja löydä tie Betlehemin talliin. Kauanko sinulta menee?">
+<meta property="og:image" content="https://tuomasmaukonen.github.io/joulukalenteri/luukku-02/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1530">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --yo: #0b1530; --yo2: #16244d; --kortti: rgba(255,255,255,.07); --reuna: rgba(255,255,255,.16);
+    --yo: #0b1530; --yo2: #16244d; --kortti: rgba(13,24,56,.78); --reuna: rgba(255,255,255,.16);
     --teksti: #f3efe4; --himmea: #b9c0d6; --kulta: #f2c14e; --kulta2: #ffdf8a; --vihrea: #6fd08c; --puna: #ff7a6b;
+    --juhla: "Playfair Display", Georgia, "Times New Roman", serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
@@ -20,74 +30,200 @@
     color: var(--teksti); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     overflow-x: hidden;
   }
-  #lumi { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-  main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; }
+  #taivas { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  #maisema { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: min(34vh, 50vw); z-index: 0; pointer-events: none; }
+  main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 14px 16px 26vh; }
   header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; }
-  .luukku { font-weight: 700; letter-spacing: .08em; color: var(--kulta); font-size: 14px; }
+  .luukku { font-weight: 700; letter-spacing: .08em; color: var(--kulta); font-size: 13px; }
+  .oikea { display: flex; align-items: center; gap: 10px; }
   .kello { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--himmea); }
+  #aani { background: none; border: 0; font-size: 20px; padding: 4px; line-height: 1; cursor: pointer; }
   .lukot { display: flex; gap: 6px; margin: 6px 0 12px; }
-  .lukot span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); }
-  .lukot span.auki { background: var(--kulta); }
-  h1 { font-size: 30px; line-height: 1.15; margin: 18px 0 8px; }
-  h2 { font-size: 23px; line-height: 1.2; margin: 6px 0 8px; }
+  .lukot span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); transition: background .6s; }
+  .lukot span.auki { background: var(--kulta); box-shadow: 0 0 8px rgba(242,193,78,.6); }
+  h1, h2, .juhla { font-family: var(--juhla); font-weight: 700; }
+  .kulta { background: linear-gradient(180deg, #fff1c2 0%, #f2c14e 55%, #c98a1e 100%);
+           -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-size: 36px; line-height: 1.1; margin: 16px 0 8px; font-weight: 900; }
+  h2 { font-size: 26px; line-height: 1.2; margin: 6px 0 8px; }
   p { margin: 8px 0; }
   .himmea { color: var(--himmea); }
-  .kortti { background: var(--kortti); border: 1px solid var(--reuna); border-radius: 16px; padding: 14px; margin: 12px 0; }
+  .keski { text-align: center; }
+  .kortti { background: var(--kortti); border: 1px solid var(--reuna); border-radius: 16px; padding: 14px; margin: 12px 0;
+            -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .tarina { background: rgba(11,21,48,.55); border-radius: 12px; padding: 2px 10px; margin: 0 -10px; }
   .lappu { background: #f4ead2; color: #2b2315; border-radius: 6px; padding: 10px 14px; transform: rotate(-1.2deg);
            box-shadow: 0 6px 18px rgba(0,0,0,.35); font-weight: 600; margin: 14px 4px; font-size: 22px; }
   button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; touch-action: manipulation; }
-  .nappi { display: block; width: 100%; padding: 14px; font-weight: 700; font-size: 18px;
-           background: linear-gradient(180deg, var(--kulta2), var(--kulta)); color: #2a1d00; margin-top: 12px; }
-  .nappi:disabled { opacity: .45; cursor: default; }
-  .toissijainen { display: block; width: 100%; padding: 11px; margin-top: 8px; background: transparent;
+  .nappi { display: block; width: 100%; padding: 14px; font-weight: 700; font-size: 18px; color: #2a1d00; margin-top: 12px;
+           background: linear-gradient(180deg, var(--kulta2), var(--kulta)); box-shadow: 0 6px 20px rgba(242,193,78,.25); }
+  .nappi:active { transform: translateY(1px); }
+  .nappi:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .toissijainen { display: block; width: 100%; padding: 11px; margin-top: 8px; background: rgba(11,21,48,.6);
                   color: var(--himmea); border: 1px solid var(--reuna); font-size: 15px; }
   input.vastaus { width: 100%; font: inherit; font-size: 26px; text-align: center; letter-spacing: .15em;
-                  padding: 12px; border-radius: 12px; border: 2px solid var(--reuna); background: rgba(0,0,0,.25);
+                  padding: 12px; border-radius: 12px; border: 2px solid var(--reuna); background: rgba(0,0,0,.35);
                   color: var(--teksti); text-transform: uppercase; }
   input.vastaus:focus { outline: none; border-color: var(--kulta); }
   .palaute { min-height: 26px; margin-top: 8px; text-align: center; font-weight: 600; }
-  .palaute.vaara { color: var(--puna); } .palaute.oikein { color: var(--vihrea); }
-  .vihje { border-left: 3px solid var(--kulta); padding: 6px 10px; margin: 10px 0; color: var(--kulta2); }
-  /* lukko 1: tallin kuva */
+  .palaute.vaara { color: var(--puna); }
+  .vihje { border-left: 3px solid var(--kulta); padding: 6px 10px; margin: 10px 0; color: var(--kulta2); background: rgba(11,21,48,.6); border-radius: 0 8px 8px 0; }
+  .tarise { animation: tarise .45s; }
+  @keyframes tarise { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px) rotate(-2deg); } 40% { transform: translateX(8px) rotate(2deg); }
+                      60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+  .ilmesty { animation: ilmesty .5s ease-out both; }
+  @keyframes ilmesty { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* ---- luukku ---- */
+  .luukkualue { perspective: 1200px; width: min(76vw, 300px); aspect-ratio: 3 / 4; margin: 22px auto 10px; position: relative; }
+  .takana { position: absolute; inset: 0; border-radius: 10px; overflow: hidden;
+            background: radial-gradient(circle at 50% 38%, #fff6d0 0%, #f2c14e 7%, rgba(242,193,78,.25) 22%, #16244d 50%, #0b1530 100%);
+            box-shadow: inset 0 0 30px rgba(0,0,0,.7); }
+  .takana svg { position: absolute; left: 0; bottom: 0; width: 100%; }
+  .ovi { position: absolute; inset: 0; transform-origin: left center; transition: transform 1.3s cubic-bezier(.35,.05,.2,1);
+         border-radius: 10px; cursor: pointer; transform-style: preserve-3d;
+         background: linear-gradient(90deg, rgba(0,0,0,.18), rgba(255,255,255,.05) 40%, rgba(0,0,0,.2)),
+                     repeating-linear-gradient(90deg, #8a5428 0 46px, #74431f 46px 49px);
+         box-shadow: 0 14px 40px rgba(0,0,0,.55), inset 0 0 0 6px #5a3417, inset 0 0 0 9px #c9973e; }
+  .ovi.auki { transform: rotateY(-112deg); }
+  .ovi .nro { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              font-family: var(--juhla); font-weight: 900; font-size: min(46vw, 190px); line-height: 1;
+              text-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .ovi .nuppi { position: absolute; right: 18px; top: 50%; width: 18px; height: 18px; border-radius: 50%;
+                background: radial-gradient(circle at 35% 35%, #fff1c2, #c98a1e 60%, #7a5210); box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+  .ovi .nauha { position: absolute; left: 50%; top: -6px; width: 22px; height: 52px; margin-left: -11px;
+                background: #c0262f; border-radius: 0 0 4px 4px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .ovi .nauha::after { content: ""; position: absolute; left: -12px; top: 30px; width: 46px; height: 22px; border-radius: 50%;
+                       border: 6px solid #c0262f; box-sizing: border-box; }
+  .kehote { text-align: center; color: var(--kulta2); animation: syke 1.6s ease-in-out infinite; }
+  @keyframes syke { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+  /* ---- lukko 1: tallin kuva ---- */
   .kuva { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; border-radius: 12px; overflow: hidden; padding: 6px;
-          background: linear-gradient(180deg, #101d44 0%, #101d44 42%, #3a2a1a 43%, #4a3520 100%); }
+          background: linear-gradient(180deg, #101d44 0%, #101d44 42%, #3a2a1a 43%, #4a3520 100%); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
   .kuva div { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
               font-size: min(8vw, 38px); line-height: 1; min-height: 38px; }
-  /* lukko 2: salakirjoitus */
+
+  /* ---- numerorullalukko ---- */
+  .riippulukko { width: 250px; margin: 18px auto 4px; position: relative; }
+  .riippulukko .sanka { display: block; width: 150px; height: 84px; margin: 0 auto -8px; }
+  .runko { position: relative; border-radius: 22px; padding: 18px 16px 16px; display: flex; justify-content: center; gap: 10px;
+           background: linear-gradient(180deg, #ffe29a 0%, #e8b448 35%, #c98a1e 75%, #9c6614 100%);
+           box-shadow: 0 12px 28px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(0,0,0,.2); }
+  .rulla { display: flex; flex-direction: column; align-items: center; }
+  .rulla button { width: 58px; height: 34px; background: rgba(90,58,12,.25); color: #4a2f08; font-size: 16px; border-radius: 8px; }
+  .ikkuna { width: 58px; height: 84px; margin: 6px 0; border-radius: 10px; overflow: hidden; position: relative; touch-action: none; cursor: ns-resize;
+            background: linear-gradient(180deg, #2b2b2b, #6b6b6b 20%, #e9e9e9 50%, #6b6b6b 80%, #2b2b2b);
+            box-shadow: inset 0 0 0 2px #5a3a0c, inset 0 6px 10px rgba(0,0,0,.5), inset 0 -6px 10px rgba(0,0,0,.5); }
+  .ikkuna .luvut { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-family: var(--juhla); font-weight: 900; color: #1b1b1b; font-variant-numeric: lining-nums; }
+  .ikkuna .luvut span { display: block; height: 42px; line-height: 42px; font-size: 36px; }
+  .ikkuna .luvut span.sivu { font-size: 24px; opacity: .45; }
+  /* uusi numero liukuu ikkunaan alhaalta (nousu) tai ylhäältä (lasku) */
+  .ikkuna .luvut.nousu { animation: nousu .18s ease-out; } .ikkuna .luvut.lasku { animation: lasku .18s ease-out; }
+  @keyframes nousu { from { transform: translateY(21px); } to { transform: translateY(-21px); } }
+  @keyframes lasku { from { transform: translateY(-63px); } to { transform: translateY(-21px); } }
+
+  /* ---- salakirjoitus ---- */
   .sala { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 26px; letter-spacing: .14em;
-          text-align: center; color: var(--kulta2); word-break: break-word; margin: 10px 0; }
+          text-align: center; color: var(--kulta2); word-break: break-word; margin: 10px 0; text-shadow: 0 0 12px rgba(242,193,78,.45); }
   .aakkoset { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; font-family: ui-monospace, Consolas, monospace; }
   .aakkoset span { width: 25px; text-align: center; background: rgba(255,255,255,.08); border-radius: 4px; padding: 2px 0; font-size: 15px; }
-  /* lukko 3 ja 4: kortit */
+
+  /* ---- kortit ---- */
   .valinnat button { display: block; width: 100%; text-align: left; padding: 13px 14px; margin: 8px 0;
-                     background: rgba(255,255,255,.08); color: var(--teksti); border: 1px solid var(--reuna); font-size: 16px; }
-  .valinnat button.valittu { border-color: var(--kulta); background: rgba(242,193,78,.16); }
+                     background: rgba(13,24,56,.8); color: var(--teksti); border: 1px solid var(--reuna); font-size: 16px; transition: border-color .2s, background .2s; }
+  .valinnat button.valittu { border-color: var(--kulta); background: rgba(242,193,78,.18); }
   .valinnat button:disabled { opacity: .35; }
-  .valinnat .nro { display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%;
-                   background: var(--kulta); color: #2a1d00; font-weight: 700; margin-right: 8px; font-size: 14px; }
   .jarjestys { counter-reset: n; padding-left: 0; list-style: none; margin: 6px 0; }
   .jarjestys li { padding: 5px 0 5px 34px; position: relative; }
   .jarjestys li::before { counter-increment: n; content: counter(n); position: absolute; left: 0; top: 5px; width: 24px; height: 24px;
                           line-height: 24px; text-align: center; border-radius: 50%; background: var(--kulta); color: #2a1d00; font-weight: 700; font-size: 13px; }
   .jarjestys li.tyhja { color: var(--himmea); } .jarjestys li.tyhja::before { background: rgba(255,255,255,.18); color: var(--himmea); }
-  /* opetus lukon jälkeen */
-  .auki-merkki { font-size: 52px; text-align: center; margin-top: 10px; }
-  .jae { font-style: italic; font-size: 18px; }
+
+  /* ---- avautumisanimaatio ---- */
+  #avautuu { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             background: radial-gradient(circle, rgba(22,36,77,.92), rgba(11,21,48,.97)); animation: haivy-sisaan .25s ease-out; }
+  #avautuu.pois { animation: haivy-pois .4s ease-in forwards; }
+  @keyframes haivy-sisaan { from { opacity: 0; } } @keyframes haivy-pois { to { opacity: 0; } }
+  #avautuu svg { width: 150px; overflow: visible; }
+  #avautuu .sanka2 { transform-origin: 32px 70px; animation: sanka-auki .7s .25s cubic-bezier(.3,1.6,.5,1) forwards; }
+  @keyframes sanka-auki { 0% { transform: none; } 45% { transform: translateY(-18px); } 100% { transform: translateY(-18px) rotate(-38deg); } }
+  #avautuu .teksti { font-family: var(--juhla); font-size: 30px; margin-top: 14px; animation: ilmesty .5s .5s both; }
+  .kipina { position: absolute; left: 50%; top: 45%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; pointer-events: none;
+            background: radial-gradient(circle, #fff, var(--kulta) 55%, transparent 70%); animation: kipina 1s ease-out forwards; }
+  @keyframes kipina { from { transform: translate(0,0) scale(1.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+
+  /* ---- opetus ---- */
+  .jae { font-family: var(--juhla); font-style: italic; font-size: 20px; line-height: 1.4; }
   .viite { color: var(--kulta); font-weight: 700; font-style: normal; font-size: 15px; }
   .pohdi { border-top: 1px dashed var(--reuna); margin-top: 10px; padding-top: 10px; }
-  /* finaali */
-  .tahti { width: 180px; height: 180px; margin: 20px auto 6px; display: block; filter: drop-shadow(0 0 0 rgba(255,223,138,0)); transition: filter .2s; }
-  .tahti path { fill: #3a4878; transition: fill .15s; }
-  .pidä { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; cursor: pointer; }
-  .tulos { text-align: center; font-size: 46px; font-weight: 800; color: var(--kulta2); font-variant-numeric: tabular-nums; margin: 4px 0; }
+
+  /* ---- finaali ---- */
+  .tahtialue { position: relative; width: 240px; height: 240px; margin: 14px auto 0; }
+  .tahtialue svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sateet { opacity: 0; animation: pyori 14s linear infinite; transform-origin: 50% 50%; }
+  @keyframes pyori { to { transform: rotate(360deg); } }
+  .tahti { cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .tahti path { fill: #3a4878; }
+
+  /* ---- todistus ---- */
+  .todistus { position: relative; background: linear-gradient(180deg, #f8efd8, #efe0bb); color: #3a2a12; border-radius: 6px; padding: 22px 18px 18px; margin: 14px 4px;
+              text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,.5); border: 3px double #b8862b; outline: 2px solid #e6c068; outline-offset: -10px; }
+  .todistus .otsake { letter-spacing: .3em; font-size: 13px; font-weight: 700; color: #8a6318; }
+  .todistus h2 { color: #3a2a12; margin: 6px 0 2px; font-size: 26px; }
+  .todistus .aika { font-family: var(--juhla); font-weight: 900; font-size: 58px; line-height: 1.1; margin: 6px 0 0; color: #8a5a10; font-variant-numeric: lining-nums tabular-nums; }
+  .todistus .sinetti { position: absolute; right: 14px; bottom: -18px; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                       background: radial-gradient(circle at 40% 35%, #e0414a, #9c1c24 70%); color: #ffd9a0; font-size: 28px; box-shadow: 0 4px 10px rgba(0,0,0,.4); transform: rotate(-12deg); }
   .pieni { font-size: 14px; }
-  @media (prefers-reduced-motion: reduce) { #lumi { display: none; } }
+
+  /* ---- maiseman vaiheet ---- */
+  #maisema .vaihe { opacity: 0; transition: opacity 1.6s; }
+  body.v1 #nuotio, body.v2 #tie, body.v3 #valo, body.v4 #ylatahti { opacity: 1; }
+  #liekki { animation: lepata .5s ease-in-out infinite alternate; transform-origin: 70px 168px; }
+  @keyframes lepata { from { transform: scaleY(.85); } to { transform: scaleY(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .sateet, #liekki, .kehote { animation: none; } }
 </style>
 </head>
 <body>
-<canvas id="lumi"></canvas>
+<canvas id="taivas"></canvas>
+<svg id="maisema" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="hehku"><stop offset="0" stop-color="#ffd77a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tahtihehku"><stop offset="0" stop-color="#fff6d0"/><stop offset=".25" stop-color="#f2c14e" stop-opacity=".6"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path d="M0 140 Q60 112 120 128 T250 118 T400 126 V200 H0Z" fill="#13214d"/>
+  <!-- Betlehem -->
+  <g fill="#0f1a3e">
+    <rect x="18" y="118" width="26" height="30"/><rect x="40" y="108" width="20" height="40"/><path d="M40 108 a10 10 0 0 1 20 0z"/>
+    <rect x="58" y="122" width="30" height="26"/><rect x="84" y="112" width="18" height="36"/><rect x="99" y="126" width="24" height="22"/>
+    <rect x="47" y="92" width="6" height="18"/>
+  </g>
+  <g fill="#ffd77a" opacity=".75"><rect x="24" y="126" width="3" height="4"/><rect x="66" y="130" width="3" height="4"/><rect x="89" y="120" width="3" height="4"/><rect x="107" y="132" width="3" height="4"/></g>
+  <path d="M0 162 Q90 140 180 156 T400 150 V200 H0Z" fill="#0c1634"/>
+  <!-- paimenten nuotio ja lauma -->
+  <g id="nuotio" class="vaihe">
+    <circle cx="70" cy="166" r="26" fill="url(#hehku)"/>
+    <path id="liekki" d="M64 170 Q66 158 70 152 Q74 160 76 170Z" fill="#ffb347"/>
+    <g fill="#d8dcea" opacity=".85"><ellipse cx="102" cy="170" rx="8" ry="5"/><ellipse cx="118" cy="173" rx="7" ry="4.5"/><ellipse cx="38" cy="172" rx="7" ry="4.5"/></g>
+    <path d="M86 172 v-16 a4 4 0 0 1 8 0 v16z M90 150 a3.5 3.5 0 1 0 .1 0" fill="#0a1128"/>
+  </g>
+  <!-- tie talliin -->
+  <path id="tie" class="vaihe" d="M60 200 C120 180 200 186 250 176 S320 168 330 166" fill="none" stroke="#f2c14e" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="6 7"/>
+  <!-- talli -->
+  <g>
+    <path d="M285 168 V142 L320 120 L355 142 V168Z" fill="#0a1128"/>
+    <path d="M278 145 L320 116 L362 145" fill="none" stroke="#1b2a5a" stroke-width="4"/>
+    <rect x="310" y="146" width="20" height="22" fill="#060b1c"/>
+  </g>
+  <g id="valo" class="vaihe"><circle cx="320" cy="158" r="34" fill="url(#hehku)"/><rect x="310" y="146" width="20" height="22" fill="#ffd77a"/></g>
+  <g id="ylatahti" class="vaihe"><circle cx="320" cy="62" r="40" fill="url(#tahtihehku)"/>
+    <path d="M320 46 L323 59 L336 62 L323 65 L320 78 L317 65 L304 62 L317 59Z" fill="#fff6d0"/>
+    <path d="M320 78 L320 118" stroke="#fff6d0" stroke-opacity=".35" stroke-width="1.5"/></g>
+  <path d="M0 184 Q100 170 200 182 T400 178 V200 H0Z" fill="#081026"/>
+</svg>
 <main>
-  <header><span class="luukku">JOULUKALENTERI · LUUKKU 2</span><span class="kello" id="kello"></span></header>
+  <header><span class="luukku">JOULUKALENTERI · LUUKKU 2</span>
+    <span class="oikea"><span class="kello" id="kello"></span><button id="aani" aria-label="Äänet päälle tai pois">🔔</button></span></header>
   <div class="lukot" id="lukot"></div>
   <section id="nakyma"></section>
 </main>
@@ -110,20 +246,58 @@
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   }
   function puhdista(s) { return String(s).toLowerCase().replace(/[^a-z0-9åäö]/g, ''); }
-  function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d; }
   function $(sel, juuri) { return (juuri || document).querySelector(sel); }
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   function aika(ms) {
     var s = Math.max(0, Math.floor(ms / 1000));
     return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
   }
+  function varise(k) { try { if (navigator.vibrate) navigator.vibrate(k); } catch (e) {} }
 
   // ---------- tallennus (kestää WhatsAppin selaimen uudelleenlatauksen) ----------
   var AVAIN = 'joulukalenteri-luukku2-v1';
-  var tila = { alku: 0, loppu: 0, lisa: 0, vihjeet: 0, virheet: 0, lukko: -1, kuitattu: false, tauko: 0 };
+  function uusiTila() { return { alku: 0, loppu: 0, lisa: 0, vihjeet: 0, virheet: 0, lukko: -1, kuitattu: false, tauko: 0 }; }
+  var tila = uusiTila();
   try { var t = JSON.parse(localStorage.getItem(AVAIN)); if (t && typeof t === 'object') tila = Object.assign(tila, t); } catch (e) {}
   function tallenna() { try { localStorage.setItem(AVAIN, JSON.stringify(tila)); } catch (e) {} }
 
   var VIHJESAKKO = 30000, TAUKO = 10000;
+
+  // ---------- äänet (tehdään selaimessa, ei äänitiedostoja) ----------
+  var aaniPaalla = true;
+  try { aaniPaalla = localStorage.getItem('joulukalenteri-aani') !== 'pois'; } catch (e) {}
+  var AC = null;
+  function ac() {
+    if (!aaniPaalla) return null;
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function savel(f, viive, kesto, voima, tyyppi) {
+    var a = ac(); if (!a) return;
+    var t0 = a.currentTime + (viive || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = tyyppi || 'sine'; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(voima || 0.2, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + kesto);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + kesto + 0.05);
+  }
+  function kello(f, viive, voima) {          // kellon soinnissa on epäharmoniset osasävelet
+    savel(f, viive, 1.8, voima || 0.16); savel(f * 2.76, viive, 0.9, (voima || 0.16) * 0.35); savel(f * 5.4, viive, 0.4, (voima || 0.16) * 0.15);
+  }
+  var AANI = {
+    naks: function () { savel(2200, 0, 0.035, 0.05, 'square'); },
+    vaara: function () { savel(150, 0, 0.25, 0.25, 'triangle'); savel(110, 0.12, 0.35, 0.25, 'triangle'); },
+    auki: function () { [1046.5, 1318.5, 1568, 2093].forEach(function (f, i) { kello(f, 0.1 + i * 0.09, 0.12); }); },
+    luukku: function () { savel(90, 0, 0.5, 0.12, 'triangle'); [784, 1046.5, 1318.5].forEach(function (f, i) { kello(f, 0.5 + i * 0.12, 0.1); }); },
+    finaali: function () { [523.25, 659.25, 784, 1046.5, 1318.5, 1568].forEach(function (f, i) { kello(f, i * 0.12, 0.11); }); }
+  };
+  function paivitaAaniNappi() { $('#aani').textContent = aaniPaalla ? '🔔' : '🔕'; }
+  $('#aani').onclick = function () {
+    aaniPaalla = !aaniPaalla; paivitaAaniNappi();
+    try { localStorage.setItem('joulukalenteri-aani', aaniPaalla ? 'paalla' : 'pois'); } catch (e) {}
+    if (aaniPaalla) kello(1046.5, 0, 0.1);
+  };
+  paivitaAaniNappi();
 
   // ---------- lukot ----------
   // Vastaukset ovat tiivisteinä, ettei niitä näe sivun lähdekoodista suoraan.
@@ -206,7 +380,17 @@
     ['🌾', '🐑', '🐄', '🐓', '🐐', '🐈', '']
   ];
 
-  // ---------- kello ja edistymispalkki ----------
+  var LUKKO_SVG = function (luokka) {
+    return '<svg viewBox="0 0 120 150" aria-hidden="true">' +
+      '<defs><linearGradient id="messinki" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".45" stop-color="#e8b448"/><stop offset="1" stop-color="#9c6614"/></linearGradient>' +
+      '<linearGradient id="teras" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d96a8"/><stop offset=".5" stop-color="#eef1f6"/><stop offset="1" stop-color="#7d8698"/></linearGradient></defs>' +
+      '<g class="' + luokka + '"><path d="M32 74 V46 a28 28 0 0 1 56 0 V74" fill="none" stroke="url(#teras)" stroke-width="11" stroke-linecap="round"/></g>' +
+      '<rect x="12" y="66" width="96" height="80" rx="16" fill="url(#messinki)"/>' +
+      '<rect x="12" y="66" width="96" height="80" rx="16" fill="none" stroke="#fff3c4" stroke-opacity=".5" stroke-width="2"/>' +
+      '<circle cx="60" cy="98" r="9" fill="#5a3a0c"/><path d="M56 101 h8 l3 24 h-14z" fill="#5a3a0c"/></svg>';
+  };
+
+  // ---------- kello, edistymispalkki ja maisema ----------
   var nakyma = $('#nakyma');
   function kulunut() {
     if (!tila.alku) return 0;
@@ -222,10 +406,36 @@
     $('#lukot').innerHTML = tila.alku ? palkki : '';
   }
   setInterval(paivitaKello, 500);
+  function maisema() {
+    var v = tila.loppu ? 4 : tila.lukko >= LUKOT.length ? 3 : tila.lukko >= 2 ? 2 : tila.lukko >= 1 ? 1 : 0;
+    for (var k = 1; k <= 4; k++) document.body.classList.toggle('v' + k, v >= k);
+  }
+
+  // ---------- kipinät ja avautumisanimaatio ----------
+  function kipinat(juuri, maara) {
+    for (var n = 0; n < maara; n++) {
+      var s = document.createElement('span'), a = Math.random() * 6.283, r = 70 + Math.random() * 120;
+      s.className = 'kipina';
+      s.style.setProperty('--dx', Math.round(Math.cos(a) * r) + 'px');
+      s.style.setProperty('--dy', Math.round(Math.sin(a) * r) + 'px');
+      s.style.animationDelay = (Math.random() * 0.25) + 's';
+      juuri.appendChild(s);
+    }
+  }
+  function avautuu(jatko) {
+    var o = document.createElement('div');
+    o.id = 'avautuu';
+    o.innerHTML = LUKKO_SVG('sanka2') + '<div class="teksti kulta">Lukko aukesi!</div>';
+    document.body.appendChild(o);
+    setTimeout(function () { kipinat(o, 30); }, 450);
+    AANI.auki(); varise([30, 60, 30]);
+    setTimeout(function () { o.className = 'pois'; jatko(); }, 1600);
+    setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 2050);
+  }
 
   // ---------- näkymät ----------
   function nayta() {
-    paivitaKello();
+    paivitaKello(); maisema();
     window.scrollTo(0, 0);
     if (tila.loppu) return loppu();
     if (tila.lukko < 0) return alku();
@@ -236,35 +446,61 @@
 
   function alku() {
     nakyma.innerHTML =
-      '<h1>Tallin avaimet 🔑</h1>' +
-      '<p>Betlehemissä on ensimmäinen jouluyö. Tie talliin kulkee neljän lukon kautta, ja jokaisen lukon avain löytyy jouluevankeliumista.</p>' +
+      '<div class="luukkualue"><div class="takana"><svg viewBox="0 0 100 60"><path d="M0 46 Q30 36 60 44 T100 40 V60 H0Z" fill="#0c1634"/>' +
+      '<path d="M54 52 V40 L67 31 L80 40 V52Z" fill="#0a1128"/><rect x="63" y="42" width="8" height="10" fill="#ffd77a"/></svg></div>' +
+      '<div class="ovi" id="ovi" role="button" aria-label="Avaa luukku"><div class="nauha"></div><div class="nro kulta">2</div><div class="nuppi"></div></div></div>' +
+      '<p class="kehote" id="kehote">Napauta luukkua</p><div id="esittely"></div>';
+    var ovi = $('#ovi'), avattu = false;
+    ovi.onclick = function () {
+      if (avattu) return; avattu = true;
+      ovi.classList.add('auki'); AANI.luukku(); varise(20);
+      $('#kehote').style.visibility = 'hidden';
+      setTimeout(esittely, 1100);
+    };
+  }
+  function esittely() {
+    var e = $('#esittely');
+    e.innerHTML =
+      '<div class="ilmesty"><h1 class="kulta keski">Tallin avaimet</h1>' +
+      '<p class="keski">Betlehemissä on ensimmäinen jouluyö. Tie talliin kulkee neljän lukon kautta, ja jokaisen lukon avain löytyy jouluevankeliumista.</p>' +
       '<div class="kortti"><p>⏱ Kello käy, kun aloitat. Peli kestää 5–10 minuuttia.</p>' +
       '<p>💡 Jokaisessa lukossa saa vihjeen, mutta se lisää aikaan 30 sekuntia.</p>' +
       '<p>❌ Väärästä vastauksesta joutuu odottamaan 10 sekuntia.</p>' +
       '<p class="himmea pieni">Lopuksi voit jakaa aikasi sukuryhmään. Kuka on nopein?</p></div>' +
-      '<button class="nappi" id="aloita">Aloita</button>';
+      '<button class="nappi" id="aloita">Aloita</button></div>';
+    e.scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('#aloita').onclick = function () {
       tila.alku = Date.now(); tila.lukko = 0; tila.kuitattu = false; tallenna(); nayta();
     };
   }
 
+  function rullalukko(n) {
+    var h = '<div class="riippulukko" id="riippulukko">' +
+      '<svg class="sanka" viewBox="0 0 150 84" aria-hidden="true"><defs><linearGradient id="teras2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d96a8"/><stop offset=".5" stop-color="#eef1f6"/><stop offset="1" stop-color="#7d8698"/></linearGradient></defs>' +
+      '<path d="M37 84 V48 a38 38 0 0 1 76 0 V84" fill="none" stroke="url(#teras2)" stroke-width="13" stroke-linecap="round"/></svg><div class="runko">';
+    for (var i = 0; i < n; i++) {
+      h += '<div class="rulla" data-i="' + i + '"><button class="yla" aria-label="Seuraava numero">▲</button>' +
+           '<div class="ikkuna"><div class="luvut"></div></div><button class="ala" aria-label="Edellinen numero">▼</button></div>';
+    }
+    return h + '</div></div>';
+  }
+
   function lukko(i) {
     var L = LUKOT[i];
-    var h = '<h2>🔒 ' + (i + 1) + '. ' + L.nimi + '</h2><p>' + L.tarina + '</p>';
+    var h = '<div class="ilmesty"><h2 class="kulta">🔒 ' + (i + 1) + '. ' + L.nimi + '</h2><div class="tarina"><p>' + L.tarina + '</p></div>';
     var vihjeNakyy = tila['vihje' + i];
 
     if (L.tyyppi === 'koodi') {
       h += '<div class="lappu">' + L.lappu + '</div><div class="kuva">';
       KUVA.forEach(function (rivi) { rivi.forEach(function (c) { h += '<div>' + c + '</div>'; }); });
-      h += '</div>' +
-        '<div class="kortti"><input class="vastaus" id="syote" inputmode="numeric" maxlength="3" placeholder="_ _ _" autocomplete="off"></div>';
+      h += '</div>' + rullalukko(3) + '<p class="himmea keski pieni">Pyöritä rullia nuolista tai pyyhkäisemällä.</p>';
     } else if (L.tyyppi === 'sana') {
-      h += '<div class="kortti"><div class="sala">' + L.sala + '</div><div class="aakkoset">';
+      h += '<div class="kortti" id="tehtava"><div class="sala">' + L.sala + '</div><div class="aakkoset">';
       'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ'.split('').forEach(function (k) { h += '<span>' + k + '</span>'; });
       h += '</div></div><p>' + L.kysymys + '</p>' +
         '<input class="vastaus" id="syote" maxlength="14" placeholder="vastaus" autocomplete="off" autocapitalize="characters" spellcheck="false">';
     } else if (L.tyyppi === 'jarjestys') {
-      h += '<p class="himmea">' + L.kysymys + '</p><ol class="jarjestys" id="rivi"></ol><div class="valinnat" id="valinnat">';
+      h += '<p class="himmea">' + L.kysymys + '</p><div class="kortti" id="tehtava"><ol class="jarjestys" id="rivi"></ol></div><div class="valinnat" id="valinnat">';
       L.vaihtoehdot.forEach(function (v) { h += '<button data-id="' + v[0] + '">' + v[1] + '</button>'; });
       h += '</div><button class="toissijainen" id="tyhjenna">↺ Aloita järjestys alusta</button>';
     } else if (L.tyyppi === 'valinta') {
@@ -276,10 +512,37 @@
     h += '<button class="nappi" id="avaa">Avaa lukko</button>' +
       '<div class="palaute" id="palaute"></div>' +
       (vihjeNakyy ? '<div class="vihje">💡 ' + L.vihje + '</div>'
-                  : '<button class="toissijainen" id="vihjenappi">💡 Näytä vihje (+30 s)</button>');
+                  : '<button class="toissijainen" id="vihjenappi">💡 Näytä vihje (+30 s)</button>') + '</div>';
     nakyma.innerHTML = h;
 
-    var valittu = [];
+    var valittu = [], numerot = [0, 0, 0];
+    if (L.tyyppi === 'koodi') {
+      var piirraRulla = function (k, suunta) {
+        var d = numerot[k], luvut = $$('.rulla')[k].querySelector('.luvut');
+        luvut.innerHTML = '<span class="sivu">' + (d + 9) % 10 + '</span><span>' + d + '</span><span class="sivu">' + (d + 1) % 10 + '</span>';
+        luvut.style.transform = 'translateY(-21px)';
+        luvut.className = 'luvut';
+        if (suunta) { void luvut.offsetWidth; luvut.className = 'luvut ' + suunta; }
+      };
+      var kaanna = function (k, askel) {
+        numerot[k] = (numerot[k] + askel + 10) % 10; AANI.naks(); varise(5);
+        piirraRulla(k, askel > 0 ? 'nousu' : 'lasku');
+      };
+      $$('.rulla').forEach(function (r, k) {
+        piirraRulla(k);
+        r.querySelector('.yla').onclick = function () { kaanna(k, 1); };
+        r.querySelector('.ala').onclick = function () { kaanna(k, -1); };
+        var ikk = r.querySelector('.ikkuna'), y0 = null;
+        ikk.addEventListener('pointerdown', function (e) { y0 = e.clientY; try { ikk.setPointerCapture(e.pointerId); } catch (x) {} });
+        ikk.addEventListener('pointermove', function (e) {
+          if (y0 === null) return;
+          var dy = e.clientY - y0;
+          if (Math.abs(dy) > 20) { kaanna(k, dy > 0 ? -1 : 1); y0 = e.clientY; }
+        });
+        var irti = function () { y0 = null; };
+        ikk.addEventListener('pointerup', irti); ikk.addEventListener('pointercancel', irti);
+      });
+    }
     if (L.tyyppi === 'jarjestys') {
       var piirra = function () {
         var r = '';
@@ -288,23 +551,21 @@
           r += v ? '<li>' + v[1] + '</li>' : '<li class="tyhja">…</li>';
         }
         $('#rivi').innerHTML = r;
-        Array.prototype.forEach.call(document.querySelectorAll('#valinnat button'), function (b) {
-          b.disabled = valittu.indexOf(b.getAttribute('data-id')) >= 0;
-        });
+        $$('#valinnat button').forEach(function (b) { b.disabled = valittu.indexOf(b.getAttribute('data-id')) >= 0; });
         $('#avaa').disabled = valittu.length < L.vaihtoehdot.length;
       };
-      Array.prototype.forEach.call(document.querySelectorAll('#valinnat button'), function (b) {
-        b.onclick = function () { valittu.push(b.getAttribute('data-id')); piirra(); };
+      $$('#valinnat button').forEach(function (b) {
+        b.onclick = function () { valittu.push(b.getAttribute('data-id')); AANI.naks(); piirra(); };
       });
       $('#tyhjenna').onclick = function () { valittu = []; piirra(); };
       piirra();
     }
     if (L.tyyppi === 'valinta') {
       $('#avaa').disabled = true;
-      Array.prototype.forEach.call(document.querySelectorAll('#valinnat button'), function (b) {
+      $$('#valinnat button').forEach(function (b) {
         b.onclick = function () {
-          valittu = [b.getAttribute('data-id')];
-          Array.prototype.forEach.call(document.querySelectorAll('#valinnat button'), function (x) { x.classList.remove('valittu'); });
+          valittu = [b.getAttribute('data-id')]; AANI.naks();
+          $$('#valinnat button').forEach(function (x) { x.classList.remove('valittu'); });
           b.classList.add('valittu');
           $('#avaa').disabled = false;
         };
@@ -313,16 +574,20 @@
 
     var syote = $('#syote');
     if (syote) syote.addEventListener('keydown', function (e) { if (e.key === 'Enter') tarkista(); });
-    if (L.tyyppi === 'koodi' && syote) syote.addEventListener('input', function () { syote.value = syote.value.replace(/\D/g, ''); });
 
     function tarkista() {
       if (Date.now() < tila.tauko) return;
-      var arvaus = L.tyyppi === 'jarjestys' || L.tyyppi === 'valinta' ? valittu.join('') : puhdista(syote.value);
+      var arvaus = L.tyyppi === 'koodi' ? numerot.join('')
+                 : L.tyyppi === 'jarjestys' || L.tyyppi === 'valinta' ? valittu.join('') : puhdista(syote.value);
       if (!arvaus) return;
       if (L.vastaus.indexOf(hash(arvaus)) >= 0) {
-        tila.kuitattu = true; tallenna(); nayta();
+        tila.kuitattu = true; tallenna();
+        avautuu(nayta);
       } else {
         tila.virheet++; tila.tauko = Date.now() + TAUKO; tallenna();
+        AANI.vaara(); varise([80, 50, 80]);
+        var kohde = $('#riippulukko') || $('#tehtava') || $('#valinnat') || $('#syote');
+        if (kohde) { kohde.classList.remove('tarise'); void kohde.offsetWidth; kohde.classList.add('tarise'); }
         if (L.tyyppi === 'jarjestys') { valittu = []; }
         odota();
       }
@@ -355,35 +620,55 @@
   function opetus(i) {
     var L = LUKOT[i];
     nakyma.innerHTML =
-      '<div class="auki-merkki">🔓</div><h2 style="text-align:center">Lukko aukesi!</h2>' +
+      '<div class="ilmesty"><h2 class="kulta keski">🔓 ' + L.nimi + '</h2>' +
       '<div class="kortti"><p class="jae">”' + L.jae + '”</p><p class="viite">' + L.viite + '</p>' +
       '<p class="pohdi">💭 ' + L.pohdi + '</p></div>' +
-      '<button class="nappi" id="jatka">' + (i + 1 < LUKOT.length ? 'Seuraava lukko →' : 'Kohti tallia →') + '</button>';
+      '<button class="nappi" id="jatka">' + (i + 1 < LUKOT.length ? 'Seuraava lukko →' : 'Kohti tallia →') + '</button></div>';
     $('#jatka').onclick = function () { tila.lukko = i + 1; tila.kuitattu = false; tallenna(); nayta(); };
   }
 
   function finaali() {
+    var sateet = '';
+    for (var k = 0; k < 16; k++) {
+      sateet += '<path d="M100 100 L' + (100 + 98 * Math.cos((k * 22.5 - 3) * Math.PI / 180)).toFixed(1) + ' ' + (100 + 98 * Math.sin((k * 22.5 - 3) * Math.PI / 180)).toFixed(1) +
+                ' L' + (100 + 98 * Math.cos((k * 22.5 + 3) * Math.PI / 180)).toFixed(1) + ' ' + (100 + 98 * Math.sin((k * 22.5 + 3) * Math.PI / 180)).toFixed(1) + 'Z"/>';
+    }
     nakyma.innerHTML =
-      '<h2>⭐ Tallin ovella</h2><p>Kaikki lukot ovat auki. Tallissa on pimeää. Sytytä tähti: pidä sitä painettuna, kunnes se loistaa täysin.</p>' +
-      '<svg class="tahti pidä" id="tahti" viewBox="0 0 100 100" aria-label="Pidä tähteä painettuna">' +
-      '<path d="M50 4 L61 37 L96 37 L68 58 L79 92 L50 71 L21 92 L32 58 L4 37 L39 37 Z"/></svg>' +
-      '<p class="himmea" style="text-align:center" id="pito">Pidä painettuna 3 sekuntia</p>';
-    var tahti = $('#tahti'), polku = $('#tahti path'), alkoi = 0, ajastin = null;
+      '<div class="ilmesty"><h2 class="kulta">⭐ Tallin ovella</h2><div class="tarina"><p>Kaikki lukot ovat auki. Tallissa on pimeää. ' +
+      'Sytytä tähti: pidä sitä painettuna, kunnes se loistaa täysin.</p></div>' +
+      '<div class="tahtialue" id="tahtialue"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="sadeliuku"><stop offset=".2" stop-color="#fff6d0" stop-opacity=".9"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient></defs>' +
+      '<g class="sateet" id="sateet" fill="url(#sadeliuku)">' + sateet + '</g></svg>' +
+      '<svg class="tahti" id="tahti" viewBox="-30 -30 160 160" aria-label="Pidä tähteä painettuna">' +
+      '<path d="M50 4 L61 37 L96 37 L68 58 L79 92 L50 71 L21 92 L32 58 L4 37 L39 37 Z"/></svg></div>' +
+      '<p class="himmea keski" id="pito">Pidä painettuna 3 sekuntia</p></div>';
+    var tahti = $('#tahti'), polku = $('#tahti path'), sad = $('#sateet'), alkoi = 0, ajastin = null, soi = 0;
     function piirra(t) {
       var c1 = [58, 72, 120], c2 = [255, 223, 138];
       var c = c1.map(function (a, k) { return Math.round(a + (c2[k] - a) * t); });
       polku.style.fill = 'rgb(' + c.join(',') + ')';
-      tahti.style.filter = 'drop-shadow(0 0 ' + Math.round(30 * t) + 'px rgba(255,223,138,' + t + '))';
+      tahti.style.filter = 'drop-shadow(0 0 ' + Math.round(26 * t) + 'px rgba(255,223,138,' + t.toFixed(2) + '))';
+      sad.style.opacity = (t * t).toFixed(2);
     }
     function kierros() {
       var t = Math.min(1, (Date.now() - alkoi) / 3000);
       piirra(t);
-      if (t >= 1) { tila.loppu = Date.now(); tallenna(); setTimeout(nayta, 600); return; }
+      if (t > soi / 3 + 0.33 && soi < 2) { soi++; kello(523.25 * (soi === 1 ? 1.25 : 1.5), 0, 0.07); }
+      if (t >= 1) {
+        ajastin = null; tila.loppu = Date.now(); tallenna();
+        AANI.finaali(); varise([40, 40, 40, 40, 120]); lisaaLunta(90);
+        kipinat($('#tahtialue'), 40); document.body.classList.add('v3');
+        $('#pito').textContent = 'Tähti loistaa!';
+        setTimeout(nayta, 1900);
+        return;
+      }
       ajastin = requestAnimationFrame(kierros);
     }
-    function alas(e) { e.preventDefault(); if (ajastin) return; alkoi = Date.now(); kierros(); }
-    function ylos() { if (!ajastin || tila.loppu) return; cancelAnimationFrame(ajastin); ajastin = null; piirra(0);
-                      $('#pito').textContent = 'Päästit irti liian aikaisin. Yritä uudelleen!'; }
+    function alas(e) { e.preventDefault(); if (ajastin || tila.loppu) return; alkoi = Date.now(); soi = 0; kello(523.25, 0, 0.07); kierros(); }
+    function ylos() {
+      if (!ajastin || tila.loppu) return;
+      cancelAnimationFrame(ajastin); ajastin = null; piirra(0);
+      $('#pito').textContent = 'Päästit irti liian aikaisin. Yritä uudelleen!';
+    }
     tahti.addEventListener('pointerdown', alas);
     tahti.addEventListener('pointerup', ylos);
     tahti.addEventListener('pointerleave', ylos);
@@ -396,43 +681,54 @@
     var teksti = '🎄 Avasin joulukalenterin luukun 2 ”Tallin avaimet” ajassa ' + t +
       (tila.vihjeet ? ' (vihjeitä ' + tila.vihjeet + ')' : ' ilman vihjeitä') + '! Pystytkö parempaan? ' + location.href.split('#')[0];
     nakyma.innerHTML =
-      '<div class="auki-merkki">⭐</div><h2 style="text-align:center">Löysit tien talliin!</h2>' +
-      '<div class="tulos">' + t + '</div>' +
-      '<p class="himmea" style="text-align:center">Vihjeitä ' + tila.vihjeet + ' · vääriä yrityksiä ' + tila.virheet + '</p>' +
-      '<div class="kortti"><p class="jae">”Minä ilmoitan teille ilosanoman, suuren ilon koko kansalle. Tänään on teille syntynyt Vapahtaja.”</p>' +
+      '<div class="ilmesty"><div class="todistus"><div class="otsake">TODISTUS</div>' +
+      '<h2>Tie talliin löytyi</h2><p class="pieni" style="margin:0">Joulukalenteri · Luukku 2 · Tallin avaimet</p>' +
+      '<div class="aika">' + t + '</div>' +
+      '<p class="pieni" style="margin:0 0 6px">Vihjeitä ' + tila.vihjeet + ' · vääriä yrityksiä ' + tila.virheet + '</p>' +
+      '<div class="sinetti">⭐</div></div>' +
+      '<div class="kortti" style="margin-top:30px"><p class="jae">”Minä ilmoitan teille ilosanoman, suuren ilon koko kansalle. Tänään on teille syntynyt Vapahtaja.”</p>' +
       '<p class="viite">Luuk. 2:10–11</p></div>' +
       '<button class="nappi" id="jaa">Jaa aikasi sukuryhmään</button>' +
       '<button class="toissijainen" id="uudestaan">Pelaa uudelleen</button>' +
-      '<p class="himmea pieni" style="text-align:center;margin-top:18px">Hyvää adventin aikaa! Huomenna aukeaa luukku 3.</p>';
+      '<p class="himmea pieni keski" style="margin-top:18px">Hyvää adventin aikaa! Huomenna aukeaa luukku 3.</p></div>';
     $('#jaa').onclick = function () {
       if (navigator.share) { navigator.share({ text: teksti }).catch(function () {}); }
       else { location.href = 'https://wa.me/?text=' + encodeURIComponent(teksti); }
     };
     $('#uudestaan').onclick = function () {
       if (!confirm('Aloitetaanko alusta? Nykyinen aikasi häviää.')) return;
-      tila = { alku: 0, loppu: 0, lisa: 0, vihjeet: 0, virheet: 0, lukko: -1, kuitattu: false, tauko: 0 };
-      tallenna(); nayta();
+      tila = uusiTila(); tallenna(); nayta();
     };
   }
 
-  nayta();
-
-  // ---------- lumisade ----------
-  var c = $('#lumi'), g = c.getContext('2d'), hiutaleet = [], L = 0, K = 0;
+  // ---------- tähtitaivas ja lumisade ----------
+  var c = $('#taivas'), g = c.getContext('2d'), hiutaleet = [], tahdet = [], L = 0, K = 0;
   function koko() { L = c.width = innerWidth; K = c.height = innerHeight; }
   addEventListener('resize', koko); koko();
-  for (var n = 0; n < 70; n++) hiutaleet.push({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 2.2, v: 0.15 + Math.random() * 0.45, h: Math.random() * 6 });
-  function sada() {
+  for (var n = 0; n < 60; n++) tahdet.push({ x: Math.random(), y: Math.random() * 0.6, r: 0.4 + Math.random() * 1.1, v: 0.5 + Math.random() * 2, h: Math.random() * 6 });
+  function lisaaLunta(m) {
+    for (var n = 0; n < m; n++) hiutaleet.push({ x: Math.random(), y: Math.random() * -1, r: 0.8 + Math.random() * 2.2, v: 0.15 + Math.random() * 0.45, h: Math.random() * 6 });
+  }
+  lisaaLunta(60);
+  hiutaleet.forEach(function (f) { f.y = Math.random(); });
+  function piirraTaivas(ms) {
     g.clearRect(0, 0, L, K);
-    g.fillStyle = 'rgba(255,255,255,.45)';
+    tahdet.forEach(function (s) {
+      g.fillStyle = 'rgba(255,246,208,' + (0.35 + 0.35 * Math.sin(ms / 1000 * s.v + s.h)).toFixed(2) + ')';
+      g.beginPath(); g.arc(s.x * L, s.y * K, s.r, 0, 6.283); g.fill();
+    });
+    g.fillStyle = 'rgba(255,255,255,.5)';
     hiutaleet.forEach(function (f) {
       f.y += f.v / K * 1.6; f.h += 0.01;
       if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+      if (f.y < 0) return;
       g.beginPath(); g.arc(f.x * L + Math.sin(f.h) * 12, f.y * K, f.r, 0, 6.283); g.fill();
     });
-    requestAnimationFrame(sada);
+    requestAnimationFrame(piirraTaivas);
   }
-  sada();
+  requestAnimationFrame(piirraTaivas);
+
+  nayta();
 })();
 </script>
 </body>
