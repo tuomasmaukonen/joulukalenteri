@@ -256,7 +256,7 @@
 
   // ---------- tallennus (kestää WhatsAppin selaimen uudelleenlatauksen) ----------
   var AVAIN = 'joulukalenteri-luukku2-v1';
-  function uusiTila() { return { alku: 0, loppu: 0, lisa: 0, vihjeet: 0, virheet: 0, lukko: -1, kuitattu: false, tauko: 0 }; }
+  function uusiTila() { return { alku: 0, loppu: 0, lisa: 0, vihjeet: 0, virheet: 0, lukko: -1, kuitattu: false, tauko: 0, pysahdys: 0 }; }
   var tila = uusiTila();
   try { var t = JSON.parse(localStorage.getItem(AVAIN)); if (t && typeof t === 'object') tila = Object.assign(tila, t); } catch (e) {}
   function tallenna() { try { localStorage.setItem(AVAIN, JSON.stringify(tila)); } catch (e) {} }
@@ -394,10 +394,10 @@
   var nakyma = $('#nakyma');
   function kulunut() {
     if (!tila.alku) return 0;
-    return (tila.loppu || Date.now()) - tila.alku + tila.lisa;
+    return (tila.loppu || tila.pysahdys || Date.now()) - tila.alku + tila.lisa;
   }
   function paivitaKello() {
-    $('#kello').textContent = tila.alku ? '⏱ ' + aika(kulunut()) : '';
+    $('#kello').textContent = tila.alku ? (tila.pysahdys && !tila.loppu ? '⏸ ' : '⏱ ') + aika(kulunut()) : '';
     var palkki = '';
     for (var i = 0; i < LUKOT.length + 1; i++) {
       var auki = tila.lukko > i || (tila.lukko === i && tila.kuitattu) || tila.loppu;
@@ -463,7 +463,7 @@
     e.innerHTML =
       '<div class="ilmesty"><h1 class="kulta keski">Tallin avaimet</h1>' +
       '<p class="keski">Betlehemissä on ensimmäinen jouluyö. Tie talliin kulkee neljän lukon kautta, ja jokaisen lukon avain löytyy jouluevankeliumista.</p>' +
-      '<div class="kortti"><p>⏱ Kello käy, kun aloitat. Peli kestää 5–10 minuuttia.</p>' +
+      '<div class="kortti"><p>⏱ Kello käy, kun aloitat. Peli kestää 5–10 minuuttia.</p><p>📖 Lukkojen välissä kello pysähtyy, joten raamatunkohdat voi lukea rauhassa.</p>' +
       '<p>💡 Jokaisessa lukossa saa vihjeen, mutta se lisää aikaan 30 sekuntia.</p>' +
       '<p>❌ Väärästä vastauksesta joutuu odottamaan 10 sekuntia.</p>' +
       '<p class="himmea pieni">Lopuksi voit jakaa aikasi sukuryhmään. Kuka on nopein?</p></div>' +
@@ -581,7 +581,7 @@
                  : L.tyyppi === 'jarjestys' || L.tyyppi === 'valinta' ? valittu.join('') : puhdista(syote.value);
       if (!arvaus) return;
       if (L.vastaus.indexOf(hash(arvaus)) >= 0) {
-        tila.kuitattu = true; tallenna();
+        tila.kuitattu = true; tila.pysahdys = Date.now(); tallenna();   // kello seis jaesivun ajaksi
         avautuu(nayta);
       } else {
         tila.virheet++; tila.tauko = Date.now() + TAUKO; tallenna();
@@ -624,7 +624,10 @@
       '<div class="kortti"><p class="jae">”' + L.jae + '”</p><p class="viite">' + L.viite + '</p>' +
       '<p class="pohdi">💭 ' + L.pohdi + '</p></div>' +
       '<button class="nappi" id="jatka">' + (i + 1 < LUKOT.length ? 'Seuraava lukko →' : 'Kohti tallia →') + '</button></div>';
-    $('#jatka').onclick = function () { tila.lukko = i + 1; tila.kuitattu = false; tallenna(); nayta(); };
+    $('#jatka').onclick = function () {
+      if (tila.pysahdys) { tila.lisa -= Date.now() - tila.pysahdys; tila.pysahdys = 0; }
+      tila.lukko = i + 1; tila.kuitattu = false; tallenna(); nayta();
+    };
   }
 
   function finaali() {
